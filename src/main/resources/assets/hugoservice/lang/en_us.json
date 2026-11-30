@@ -1,6 +1,7 @@
 {
   "key.hugoservice.open": "Open ${product_name}",
   "key.hugoservice.reset_pops": "Reset totem pops",
+  "key.hugoservice.zoom": "Zoom",
   "key.hugoservice.inspect": "Inspect knife",
   "key.category.hugoservice.main": "${product_name}"
 }

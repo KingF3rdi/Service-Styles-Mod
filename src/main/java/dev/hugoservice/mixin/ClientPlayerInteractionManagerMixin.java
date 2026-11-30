@@ -26,6 +26,7 @@ public class ClientPlayerInteractionManagerMixin {
     @Inject(method={"attackEntity"}, at={@At(value="HEAD")}, require=0)
     private void hugoservice$hit(PlayerEntity player, Entity target, CallbackInfo ci) {
         KillEffects.attacked(target);
+        dev.hugoservice.MoreExtras.attacked(target);
     }
 }
 

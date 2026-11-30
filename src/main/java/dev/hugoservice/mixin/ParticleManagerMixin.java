@@ -22,7 +22,7 @@ public class ParticleManagerMixin {
     )
     private void hugoservice$cullAdd(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ, CallbackInfoReturnable<Particle> cir) {
         try {
-            if (Perf.skipParticle(parameters, x, y, z)) {
+            if (Perf.skipParticle(parameters, x, y, z) || dev.hugoservice.MoreExtras.hidden(parameters.getType())) {
                 cir.setReturnValue(null);
             }
         } catch (Throwable ignored) {

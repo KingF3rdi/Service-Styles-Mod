@@ -15,6 +15,8 @@
 package dev.hugoservice.mixin;
 
 import dev.hugoservice.KillEffects;
+import dev.hugoservice.MoreExtras;
+import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import dev.hugoservice.TotemCounter;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -43,6 +45,18 @@ public class ClientPlayNetworkHandlerMixin {
             TotemCounter.popped(living);
         } else {
             KillEffects.died(living);
+            MoreExtras.died(living);
+        }
+    }
+
+    @Inject(method={"onEntityAnimation"}, at={@At(value="TAIL")}, require=0)
+    private void hugoservice$crit(EntityAnimationS2CPacket packet, CallbackInfo ci) {
+        if (packet.getAnimationId() != EntityAnimationS2CPacket.CRIT) {
+            return;
+        }
+        Entity e = ((ClientPlayNetworkHandler)(Object)this).getWorld().getEntityById(packet.getEntityId());
+        if (e != null) {
+            MoreExtras.crit(e);
         }
     }
 }

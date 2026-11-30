@@ -21,6 +21,7 @@ implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger((String)"HugoService");
     public static KeyBinding OPEN;
     public static KeyBinding RESET_POPS;
+    public static KeyBinding ZOOM;
     public static KeyBinding INSPECT;
 
     public void onInitializeClient() {
@@ -33,6 +34,7 @@ implements ClientModInitializer {
         SpotifyHud.init();
         TotemCounter.init();
         KillEffects.init();
+        MoreExtras.init();
         BlockRenderLayerMap.putBlock((Block)Blocks.RESPAWN_ANCHOR, (BlockRenderLayer)BlockRenderLayer.CUTOUT);
         Mc.registerKeys();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MediaWatcher.stop());

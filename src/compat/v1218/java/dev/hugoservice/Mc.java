@@ -114,6 +114,7 @@ public final class Mc {
     public static void registerKeys() {
         HugoService.OPEN = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.hugoservice.open", InputUtil.Type.KEYSYM, 344, "key.categories.hugoservice"));
         HugoService.RESET_POPS = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.hugoservice.reset_pops", InputUtil.Type.KEYSYM, -1, "key.categories.hugoservice"));
+        HugoService.ZOOM = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.hugoservice.zoom", InputUtil.Type.KEYSYM, 67, "key.categories.hugoservice"));
         if (Brand.KNIVES) {
             HugoService.INSPECT = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.hugoservice.inspect", InputUtil.Type.KEYSYM, 71, "key.categories.hugoservice"));
         }

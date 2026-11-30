@@ -34,6 +34,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value={InGameHud.class})
 public class InGameHudMixin {
+    /** Smooth hotbar: the selection frame (second texture in renderHotbar) slides to its slot. */
+    @WrapOperation(method={"renderHotbar"}, require=0, at={@At(value="INVOKE", ordinal=1, target="Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIII)V")})
+    private void hugoservice$smoothHotbar(DrawContext ctx, RenderPipeline pipeline, Identifier sprite, int x, int y, int w, int h, Operation<Void> original) {
+        original.call(new Object[]{ctx, pipeline, sprite, dev.hugoservice.MoreExtras.hotbarX(x), y, w, h});
+    }
+
     /** Inventory scale factor to put back after the HUD, 0 when not swapped. */
     @Unique
     private int hugoservice$invFactor;

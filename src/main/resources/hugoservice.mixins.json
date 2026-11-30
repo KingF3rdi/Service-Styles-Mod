@@ -14,6 +14,8 @@
     "EntityMixin",
     "EntityRendererMixin",
     "FogRendererMixin",
+    "GameRendererZoomMixin",
+    "LivingEntitySwingMixin",
     "InGameHudMixin",
     "LivingEntityRendererMixin",
     "InGameOverlayRendererMixin",

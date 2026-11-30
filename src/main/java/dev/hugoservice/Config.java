@@ -84,6 +84,20 @@ public final class Config {
     public boolean killOnlyMine = true;
     public int killSound = 0;
     public int killVolume = 100;
+    public int zoomLevel = 4;
+    public boolean zoomSmooth = true;
+    public int critEffect = 0;
+    public int critColor = 0xFF4040;
+    public int critSound = 0;
+    public boolean killstreak = false;
+    public boolean killstreakSound = true;
+    public int trail = 0;
+    public int trailColor = 0x7FD6FF;
+    public int swingSpeed = 100;
+    public boolean smoothHotbar = false;
+    public Set<String> hideParticles = new HashSet<String>();
+    public Set<String> hideHud = new HashSet<String>();
+    public boolean clearView = false;
     public int spotifyScale = 100;
     public boolean spotifyPeek = false;
     public boolean badgeOn = false;
@@ -194,6 +208,12 @@ public final class Config {
         }
         if (this.favorites == null) {
             this.favorites = new HashSet<String>();
+        }
+        if (this.hideParticles == null) {
+            this.hideParticles = new HashSet<String>();
+        }
+        if (this.hideHud == null) {
+            this.hideHud = new HashSet<String>();
         }
         if (this.ownColor == null) {
             this.ownColor = new HashMap<String, Integer>();

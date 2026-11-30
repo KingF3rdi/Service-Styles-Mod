@@ -1462,6 +1462,24 @@ extends Screen {
             this.changed();
         }));
         list.add(new Extra("Kill effect", "Combat", Items.NETHERITE_SWORD, "Effect when a player dies", this.killHeight(w), this::drawKillEffect, () -> KillEffects.NAMES[Math.floorMod(c.killEffect, KillEffects.NAMES.length)], null));
+        list.add(new Extra("Crit effects", "Combat", Items.DIAMOND_SWORD, "Particles and sound on your crits", this.critHeight(w), this::drawCrits, () -> MoreExtras.CRITS[Math.floorMod(c.critEffect, MoreExtras.CRITS.length)], null));
+        list.add(new Extra("Killstreak", "Combat", Items.SKELETON_SKULL, "Double kill, triple kill...", extraGlass(132), this::drawKillstreak, () -> StyleScreen.onOff(c.killstreak), () -> {
+            c.killstreak = !c.killstreak;
+            Config.save();
+        }));
+        list.add(new Extra("Swing speed", "Combat", Items.GOLDEN_SWORD, "How fast your arm swings", extraGlass(116), this::drawSwing, () -> c.swingSpeed == 100 ? "Normal" : c.swingSpeed + "%", null));
+        list.add(new Extra("Walk trail", "World", Items.FEATHER, "Particles behind you", this.trailHeight(w), this::drawTrail, () -> MoreExtras.TRAILS[Math.floorMod(c.trail, MoreExtras.TRAILS.length)], null));
+        list.add(new Extra("Particle filter", "World", Items.GUNPOWDER, "Hide explosions, totems, crits...", extraGlass(20 + ROW * MoreExtras.PARTICLES.length + 26), this::drawParticleFilter, () -> c.hideParticles.isEmpty() ? "Normal" : c.hideParticles.size() + " hidden", null));
+        list.add(new Extra("Clear view", "World", Items.CARVED_PUMPKIN, "No pumpkin, snow or vignette overlay", extraGlass(76), this::drawClearView, () -> StyleScreen.onOff(c.clearView), () -> {
+            c.clearView = !c.clearView;
+            Config.save();
+        }));
+        list.add(new Extra("Zoom", "HUD & Menu", Items.SPYGLASS, "Hold a key to zoom in", extraGlass(104), this::drawZoom, () -> c.zoomLevel + "x", null));
+        list.add(new Extra("Smooth hotbar", "HUD & Menu", Items.COMPASS, "The slot frame slides", extraGlass(70), this::drawSmoothHotbar, () -> StyleScreen.onOff(c.smoothHotbar), () -> {
+            c.smoothHotbar = !c.smoothHotbar;
+            Config.save();
+        }));
+        list.add(new Extra("HUD toggles", "HUD & Menu", Items.PAINTING, "Hide scoreboard, boss bars...", extraGlass(20 + ROW * MoreExtras.HUD.length + 26), this::drawHudToggles, () -> c.hideHud.isEmpty() ? "Normal" : c.hideHud.size() + " hidden", null));
         list.add(new Extra("Totem counter", "Combat", Items.TOTEM_OF_UNDYING, "Pops over heads, HUD, chat", extraGlass(152), this::drawTotemCounter, () -> StyleScreen.onOff(c.totemPops), () -> {
             c.totemPops = !c.totemPops;
             Config.save();
@@ -2389,6 +2407,134 @@ extends Screen {
         if (by >= this.bodyY && by + 17 <= this.bodyB && player != null && (this.cfg.killEffect > 0 || this.cfg.killSound > 1)) {
             this.button(ctx, x, by, 0, "Try it", false, () -> this.showInWorld(() -> KillEffects.play(this.cfg.killEffect, Mc.pos(player).add(player.getRotationVector().multiply(5.0, 0.0, 5.0)), (PlayerEntity)player), 2500L));
         }
+    }
+
+    private int critHeight(int w) {
+        return extraGlass(18 + this.chipsH(w, MoreExtras.CRITS) + EXTRA_GAP + (this.cfg.critEffect == 4 ? this.colorPickerH(w) + EXTRA_GAP : 0) + 12 + this.chipsH(w, MoreExtras.CRIT_SOUNDS) + 18 + 25);
+    }
+
+    private void drawCrits(DrawContext ctx, int x, int y, int w) {
+        this.section(ctx, "Crit effects", x, y);
+        int cy = y + 18 + this.pickChips(ctx, x, y + 18, w, MoreExtras.CRITS, Math.floorMod(this.cfg.critEffect, MoreExtras.CRITS.length), i -> {
+            this.cfg.critEffect = i;
+        }) + EXTRA_GAP;
+        if (this.cfg.critEffect == 4) {
+            this.colorPicker(ctx, x, cy, w, this.cfg.critColor, rgb -> {
+                this.cfg.critColor = rgb;
+                Config.save();
+            });
+            cy += this.colorPickerH(w) + EXTRA_GAP;
+        }
+        this.text(ctx, "Crit sound", x, cy, this.MUTED);
+        int sy = cy + 12 + this.pickChips(ctx, x, cy + 12, w, MoreExtras.CRIT_SOUNDS, Math.floorMod(this.cfg.critSound, MoreExtras.CRIT_SOUNDS.length), i -> {
+            this.cfg.critSound = i;
+            if (i > 0 && i < MoreExtras.CRIT_SOUNDS.length - 1) {
+                KillEffects.killSound(this.client, i + 1);
+            }
+        });
+        this.text(ctx, this.ellipsize("Your crits only  ·  volume and .ogg as in Kill effect", w), x, sy + 6, this.DIM);
+    }
+
+    private void drawKillstreak(DrawContext ctx, int x, int y, int w) {
+        this.section(ctx, "Killstreak", x, y);
+        this.toggleRow(ctx, x, y + 20, w, "Show killstreaks", this.cfg.killstreak, () -> {
+            this.cfg.killstreak = !this.cfg.killstreak;
+            Config.save();
+        });
+        this.toggleRow(ctx, x, y + 20 + ROW, w, "Sound", this.cfg.killstreakSound, () -> {
+            this.cfg.killstreakSound = !this.cfg.killstreakSound;
+            Config.save();
+        });
+        this.text(ctx, this.ellipsize("Kills in a row on players you hit  ·  dying resets it", w), x, y + 20 + ROW * 2 + 4, this.DIM);
+        int by = y + 20 + ROW * 2 + 20;
+        if (by >= this.bodyY && by + BTN_H <= this.bodyB && this.client != null && this.client.player != null) {
+            this.button(ctx, x, by, 0, "Try it", false, () -> this.showInWorld(MoreExtras::demoStreak, 2200L));
+        }
+    }
+
+    private void drawSwing(DrawContext ctx, int x, int y, int w) {
+        this.section(ctx, "Swing speed", x, y);
+        this.sliderRow(ctx, x, y + 18, w, "Swing speed", this.cfg.swingSpeed, 50, 200, v -> {
+            this.cfg.swingSpeed = v;
+        });
+        int by = y + 18 + SLIDER_ROW;
+        if (by >= this.bodyY && by + BTN_H <= this.bodyB) {
+            this.button(ctx, x, by, 0, "Reset", false, () -> {
+                this.cfg.swingSpeed = 100;
+                Config.save();
+            });
+        }
+        this.text(ctx, this.ellipsize("Only how your arm looks  ·  hits stay the same", w), x, by + BTN_H + 6, this.DIM);
+    }
+
+    private int trailHeight(int w) {
+        return extraGlass(18 + this.chipsH(w, MoreExtras.TRAILS) + EXTRA_GAP + (this.cfg.trail == 1 ? this.colorPickerH(w) + EXTRA_GAP : 0) + 12 + 25);
+    }
+
+    private void drawTrail(DrawContext ctx, int x, int y, int w) {
+        this.section(ctx, "Walk trail", x, y);
+        int cy = y + 18 + this.pickChips(ctx, x, y + 18, w, MoreExtras.TRAILS, Math.floorMod(this.cfg.trail, MoreExtras.TRAILS.length), i -> {
+            this.cfg.trail = i;
+        }) + EXTRA_GAP;
+        if (this.cfg.trail == 1) {
+            this.colorPicker(ctx, x, cy, w, this.cfg.trailColor, rgb -> {
+                this.cfg.trailColor = rgb;
+                Config.save();
+            });
+            cy += this.colorPickerH(w) + EXTRA_GAP;
+        }
+        this.text(ctx, this.ellipsize("Only you see it", w), x, cy, this.DIM);
+    }
+
+    private void drawHideRows(DrawContext ctx, int x, int y, int w, String title, String[][] items, java.util.Set<String> set) {
+        this.section(ctx, title, x, y);
+        for (int i = 0; i < items.length; ++i) {
+            String id = items[i][0];
+            this.toggleRow(ctx, x, y + 20 + ROW * i, w, "Hide " + items[i][1].toLowerCase(Locale.ROOT), set.contains(id), () -> {
+                if (!set.remove(id)) {
+                    set.add(id);
+                }
+                Config.save();
+            });
+        }
+    }
+
+    private void drawParticleFilter(DrawContext ctx, int x, int y, int w) {
+        this.drawHideRows(ctx, x, y, w, "Particle filter", MoreExtras.PARTICLES, this.cfg.hideParticles);
+    }
+
+    private void drawHudToggles(DrawContext ctx, int x, int y, int w) {
+        this.drawHideRows(ctx, x, y, w, "HUD toggles", MoreExtras.HUD, this.cfg.hideHud);
+    }
+
+    private void drawClearView(DrawContext ctx, int x, int y, int w) {
+        this.section(ctx, "Clear view", x, y);
+        this.toggleRow(ctx, x, y + 20, w, "No screen overlays", this.cfg.clearView, () -> {
+            this.cfg.clearView = !this.cfg.clearView;
+            Config.save();
+        });
+        this.text(ctx, this.ellipsize("Pumpkin, powder snow, vignette, portal, spyglass", w), x, y + 20 + ROW + 4, this.DIM);
+    }
+
+    private void drawZoom(DrawContext ctx, int x, int y, int w) {
+        this.section(ctx, "Zoom", x, y);
+        this.sliderRow(ctx, x, y + 18, w, "Zoom", this.cfg.zoomLevel, 2, 10, v -> {
+            this.cfg.zoomLevel = v;
+        }, v -> v + "x");
+        this.toggleRow(ctx, x, y + 18 + SLIDER_ROW, w, "Smooth", this.cfg.zoomSmooth, () -> {
+            this.cfg.zoomSmooth = !this.cfg.zoomSmooth;
+            Config.save();
+        });
+        String key = HugoService.ZOOM == null ? "C" : HugoService.ZOOM.getBoundKeyLocalizedText().getString();
+        this.text(ctx, this.ellipsize("Hold " + key + " to zoom  ·  change the key in Controls", w), x, y + 18 + SLIDER_ROW + ROW + 4, this.DIM);
+    }
+
+    private void drawSmoothHotbar(DrawContext ctx, int x, int y, int w) {
+        this.section(ctx, "Smooth hotbar", x, y);
+        this.toggleRow(ctx, x, y + 20, w, "Slide the slot frame", this.cfg.smoothHotbar, () -> {
+            this.cfg.smoothHotbar = !this.cfg.smoothHotbar;
+            Config.save();
+        });
     }
 
     /** Height of the kill effect card: drawKillEffect's rows, plus room for Try it. */
